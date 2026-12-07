@@ -24,3 +24,7 @@ The sample request is for 500 kg of rice within seven days. Supplier A totals â‚
 ## Next milestones
 
 Add text-based PDF extraction with field-level evidence and a rule parser; add optional structured LLM extraction with server-side secrets; add buyer correction and audit history; then build and deploy a single-screen interface. OCR, automatic purchasing, and paid API calls are outside this milestone. Synthetic evaluation and published results remain future work.
+
+## Web demo
+
+The Vercel deployment presents the fictional sample through a small static page and calls `api/compare.py`, a Python serverless endpoint. The endpoint uses the same comparison function and performs no AI calls or purchasing. PDF uploads and buyer approvals are not yet implemented.
