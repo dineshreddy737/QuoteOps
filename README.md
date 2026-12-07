@@ -1,30 +1,19 @@
 # QuoteOps
 
-QuoteOps is a supplier quote review project. This first milestone compares fictional rice quotes with deterministic Python arithmetic. It does not place orders. A buyer makes the final decision.
+QuoteOps compares supplier quotes for a fixed request of 500 kg of rice within seven days. Python uses Decimal arithmetic; a buyer reviews and makes the decision. QuoteOps never places orders.
 
-## Run
+## Run tests
 
-Requires Python 3.9 or newer; no packages or API keys are needed.
+Python 3.9+; install `pip install -r requirements.txt reportlab`, then run `python -m unittest discover -s tests -v`. The command-line demo is `python compare_quotes.py`.
 
-```bash
-python compare_quotes.py
-python -m unittest discover -s tests -v
-```
+## PDF extraction
 
-The sample request is for 500 kg of rice within seven days. Supplier A totals ₹12,800 and B totals ₹12,900. C has no bag weight and requires review. The recommendation is provisional when any quote needs review: a buyer must resolve missing information before making a final decision.
+Upload text-based PDFs (maximum 3 MB and 20 pages each). The baseline recognizes lines such as `Supplier: A`, `Product: rice`, `Quantity: 10 bags`, `Bag weight: 50 kg`, `Price: INR 1150 per bag`, `Shipping: INR 1400`, `Delivery: 7 days`, `Currency: INR`, and `Tax: inclusive`. Original values, page numbers and snippets appear beside extracted fields. Scanned, unreadable, damaged, incomplete or unfamiliar documents require manual review. Never invent unknown values.
 
-## Comparison rules
+Optional AI extraction sends extracted text to OpenAI only when the buyer selects it. Set `OPENAI_API_KEY` as a server-side Vercel environment variable and redeploy; optionally set `OPENAI_MODEL` (default `gpt-4o-mini`). Calls may incur provider charges. No key is sent to the browser. AI suggestions are accepted only with an exact page snippet containing the value; buyers must still verify interpretation. Without a key or if the call fails, the app uses the rule parser and reports the limitation.
 
-- Quotes must match the requested product and exact quantity; v1 does not assume excess stock can be discarded or prices prorated.
-- Only INR and tax-inclusive prices are supported. Shipping must be explicit, including zero when free.
-- Quantity and price can use kg or whole bags; bag weight is mandatory wherever bags are used.
-- Delivery time is measured in whole days from the same starting point as the request. Late offers are flagged for review and excluded.
-- Money uses `Decimal`; ties share the recommendation. Missing, invalid, or incompatible fields are excluded and flagged for review.
+## Review and limits
 
-## Next milestones
+Buyers can correct values and re-run comparison, remove quotes, approve a recommendation when all offers are comparable, or reject it. Review events and corrections are held in browser memory and can be exported as JSON; they disappear on refresh and buyer names are self-reported. This is not authenticated or persistent audit storage. Do not rely on it for real procurement approvals. A production release needs authentication, access control and persistent audit storage.
 
-Add text-based PDF extraction with field-level evidence and a rule parser; add optional structured LLM extraction with server-side secrets; add buyer correction and audit history; then build and deploy a single-screen interface. OCR, automatic purchasing, and paid API calls are outside this milestone. Synthetic evaluation and published results remain future work.
-
-## Web demo
-
-The Vercel deployment presents the fictional sample through a small static page and calls `api/compare.py`, a Python serverless endpoint. The endpoint uses the same comparison function and performs no AI calls or purchasing. PDF uploads and buyer approvals are not yet implemented.
+Only INR and tax-inclusive prices are compared. Shipping must be explicit. Exact requested quantity and the delivery deadline are enforced. Bag weight is mandatory for bag quantities or pricing. Costs are calculated in Python and incomplete or incompatible offers are excluded. When any offer needs review, recommendation is provisional and approval is blocked. No OCR, order placement, autonomous decisions, or real supplier communication is implemented.

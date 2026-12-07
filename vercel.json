@@ -1,4 +1,1 @@
-{
-  "version": 2,
-  "rewrites": [{"source": "/api/compare", "destination": "/api/compare.py"}]
-}
+{"version":2,"rewrites":[{"source":"/api/compare","destination":"/api/compare.py"},{"source":"/api/extract","destination":"/api/extract.py"}]}
